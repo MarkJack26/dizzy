@@ -756,7 +756,7 @@ export function stepGame(state, input, dt) {
   if (moveDir !== 0) {
     p.facing = moveDir;
   }
-  const hSpeed = p.inWater ? SWIM_SPEED : MOVE_SPEED;
+  const hSpeed = p.inWater ? SWIM_SPEED : p.onLadder && (input.up || input.down) ? 52 : MOVE_SPEED;
   p.vx = moveDir * hSpeed;
 
   // Vertical movement
