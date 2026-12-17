@@ -1,0 +1,11 @@
+{
+  "name": "dizzy-hd-web",
+  "version": "1.0.0",
+  "description": "An HD HTML5 Canvas reimagining of The Fantastic Adventures of Dizzy (NES) with interconnected Yolkfolk exploration, inventory puzzles, Web Audio chiptune music, and automated GitHub Pages deployment.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8080 --directory public"
+  },
+  "license": "MIT"
+}

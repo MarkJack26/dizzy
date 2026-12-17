@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dizzy • The Fantastic Adventures HD Edition</title>
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <main id="app-shell" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">HD</span>
+        <div>
+          <h1>DIZZY</h1>
+          <p class="subtitle">12 Interconnected Rooms &bull; 30 Stars &bull; Yolkfolk Puzzles &amp; Wizard Zaks</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-resume-run" type="button" class="btn-resume hidden">Resume Run</button>
+        <button id="btn-practice" type="button">Practice: OFF</button>
+        <button id="btn-feel" type="button">Feel: Modern</button>
+        <button id="btn-style" type="button">Style: HD</button>
+        <button id="btn-mute" type="button">Sound: ON (M)</button>
+        <button id="btn-music" type="button">Music: ON (B)</button>
+        <button id="btn-pause" type="button">Pause (P)</button>
+        <button id="btn-scanlines" type="button">CRT: OFF</button>
+        <button id="btn-fullscreen" type="button">Fullscreen (F)</button>
+        <button id="btn-stats" type="button">Leaderboard</button>
+        <button id="btn-map" type="button" class="btn-accent">World Map &amp; Quests</button>
+      </div>
+    </header>
+
+    <section id="cabinet" class="cabinet">
+      <canvas id="game-canvas" tabindex="0" aria-label="Dizzy HD Game Canvas"></canvas>
+    </section>
+
+    <section class="touch-controls" aria-label="Touch Controls">
+      <div id="touch-dpad" class="dpad" role="group" aria-label="Directional Pad">
+        <div class="dpad-diag dpad-ul" aria-hidden="true">&#8598;</div>
+        <div class="dpad-diag dpad-ur" aria-hidden="true">&#8599;</div>
+        <div class="dpad-arm dpad-up" aria-hidden="true">&#9650;</div>
+        <div class="dpad-arm dpad-left" aria-hidden="true">&#9664;</div>
+        <div class="dpad-center" aria-hidden="true"></div>
+        <div class="dpad-arm dpad-right" aria-hidden="true">&#9654;</div>
+        <div class="dpad-arm dpad-down" aria-hidden="true">&#9660;</div>
+      </div>
+
+      <div class="touch-mid">
+        <button id="touch-act" class="touch-pause" type="button" aria-label="Interact">ACT</button>
+        <button id="touch-drop" class="touch-pause" type="button" aria-label="Drop Item">DROP</button>
+        <button id="touch-pause" class="touch-pause" type="button" aria-label="Pause">PAUSE</button>
+      </div>
+
+      <button id="touch-jump" class="touch-jump" type="button" aria-label="Jump">JUMP</button>
+    </section>
+
+    <section class="subbar">
+      <div class="zone-bar" aria-label="Room Progress">
+        <span class="zone-label">Yolkfolk World:</span>
+        <div id="zone-pills" class="zone-pills"></div>
+      </div>
+
+      <div class="volume-bar" aria-label="Audio Volumes">
+        <label>
+          <span>Music</span>
+          <input id="vol-music" type="range" min="0" max="100" value="55" />
+        </label>
+        <label>
+          <span>SFX</span>
+          <input id="vol-sfx" type="range" min="0" max="100" value="75" />
+        </label>
+      </div>
+    </section>
+
+    <footer class="controls-legend">
+      <span><strong>Move/Climb:</strong> &larr;/&rarr;/&uarr;/&darr; or WASD</span>
+      <span><strong>Jump:</strong> Space / W / &uarr;</span>
+      <span><strong>Act / Pick / Door:</strong> E or Enter</span>
+      <span><strong>Cycle / Drop Item:</strong> Q / X</span>
+      <span><strong>Pause:</strong> P</span>
+      <span><strong>Title:</strong> R (&times;2)</span>
+      <span><strong>Mute:</strong> M</span>
+    </footer>
+
+    <div class="author-credit">
+      <span>Mark Jack</span>
+      <span aria-hidden="true">&bull;</span>
+      <a href="mailto:Mark.Jack@gmail.com">Mark.Jack@gmail.com</a>
+    </div>
+  </main>
+
+  <!-- Leaderboard & Room Stars Modal -->
+  <div id="stats-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="stats-title">Arcade Leaderboard &amp; Star Records</h2>
+        <button id="stats-close" type="button">Close</button>
+      </div>
+
+      <div id="initials-box" class="initials-box hidden">
+        <span id="initials-prompt">New Score! Enter initials:</span>
+        <input id="initials-input" type="text" maxlength="3" value="DIZ" aria-label="3-letter initials" />
+        <button id="initials-save" type="button" class="btn-accent">Save Score</button>
+      </div>
+
+      <div class="stats-grid">
+        <div>
+          <h3>Top 5 Adventure Runs</h3>
+          <table class="stats-table">
+            <thead>
+              <tr><th>#</th><th>Initials</th><th>Score</th><th>Stars</th><th>Time</th></tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Room Star Checklist</h3>
+          <table class="stats-table">
+            <thead>
+              <tr><th>Room</th><th>Stars</th><th>Status</th></tr>
+            </thead>
+            <tbody id="room-stats-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Map & Quest Log Modal -->
+  <div id="map-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 id="map-title">Yolkfolk World Map &amp; Quest Log</h2>
+        <button id="map-close" type="button">Close</button>
+      </div>
+
+      <div id="map-grid" class="map-grid"></div>
+      <h3 class="quest-heading">Puzzle &amp; Quest Checklist</h3>
+      <ul id="quest-list" class="quest-list"></ul>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/audio.js": "./js/audio.js?v=1",
+      "./js/constants.js": "./js/constants.js?v=1",
+      "./js/engine.js": "./js/engine.js?v=1",
+      "./js/main.js": "./js/main.js?v=1",
+      "./js/particles.js": "./js/particles.js?v=1",
+      "./js/renderer.js": "./js/renderer.js?v=1",
+      "./js/storage.js": "./js/storage.js?v=1",
+      "./js/world.js": "./js/world.js?v=1"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>
