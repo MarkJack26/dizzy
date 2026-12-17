@@ -128,6 +128,7 @@ export function createGameState({
     prevDrop: false,
     prevCycle: false,
     prevJump: false,
+    prevExplicitJump: false,
     events: [],
   };
 }
@@ -161,6 +162,32 @@ export function getTileAt(grid, col, row) {
 
 function isSolidTile(ch) {
   return ch === TILE.GROUND || ch === TILE.BARRIER;
+}
+
+function findOverlappingLadderCol(grid, p, includeBelow = false) {
+  const centerCol = Math.floor((p.x + PLAYER_W / 2) / TILE_SIZE);
+  const leftCol = Math.floor((p.x + 1) / TILE_SIZE);
+  const rightCol = Math.floor((p.x + PLAYER_W - 1) / TILE_SIZE);
+  const cols = [centerCol];
+  if (leftCol !== centerCol) cols.push(leftCol);
+  if (rightCol !== centerCol && rightCol !== leftCol) cols.push(rightCol);
+
+  const midRow = Math.floor((p.y + PLAYER_H / 2) / TILE_SIZE);
+  const footRow = Math.floor((p.y + PLAYER_H - 1) / TILE_SIZE);
+  const rows = [midRow, footRow];
+  if (includeBelow) {
+    const belowRow = Math.floor((p.y + PLAYER_H + 2) / TILE_SIZE);
+    if (!rows.includes(belowRow)) rows.push(belowRow);
+  }
+
+  for (const col of cols) {
+    for (const row of rows) {
+      if (getTileAt(grid, col, row) === TILE.LADDER) {
+        return col;
+      }
+    }
+  }
+  return -1;
 }
 
 function isOneWayTile(ch) {
@@ -621,9 +648,26 @@ export function stepGame(state, input, dt) {
     }
   }
 
-  const jumpPressed = Boolean(input.jump || input.up);
+  const roomDef = ROOMS[state.currentRoomId];
+  const grid = getRoomGrid(state);
+
+  // Check ladder & water overlap before jump handling so ArrowUp climbs instead of jumping
+  const ladderCol = findOverlappingLadderCol(grid, p, Boolean(input.down));
+  const onLadderTile = ladderCol !== -1;
+
+  if (onLadderTile && (input.up || input.down)) {
+    p.onLadder = true;
+    p.rollAngle = 0;
+  } else if (!onLadderTile) {
+    p.onLadder = false;
+  }
+
+  const jumpPressed = Boolean(input.jump || (input.up && !onLadderTile && !p.onLadder));
   const jumpJustPressed = jumpPressed && !state.prevJump;
   state.prevJump = jumpPressed;
+
+  const explicitJumpJustPressed = Boolean(input.jump) && !state.prevExplicitJump;
+  state.prevExplicitJump = Boolean(input.jump);
 
   const actionJustPressed = Boolean(input.action) && !state.prevAction;
   state.prevAction = Boolean(input.action);
@@ -637,9 +681,6 @@ export function stepGame(state, input, dt) {
   if (cycleJustPressed) cycleInventorySlot(state);
   if (dropJustPressed) dropSelectedItem(state);
   if (actionJustPressed) interact(state);
-
-  const roomDef = ROOMS[state.currentRoomId];
-  const grid = getRoomGrid(state);
 
   // Auto-open Starlight Barrier in Tower when 30 stars collected (or Practice Mode)
   if (state.currentRoomId === 'tower') {
@@ -685,23 +726,10 @@ export function stepGame(state, input, dt) {
     return;
   }
 
-  // Check ladder & water overlap
+  // Check water overlap
   const centerCol = Math.floor((p.x + PLAYER_W / 2) / TILE_SIZE);
   const footRow = Math.floor((p.y + PLAYER_H - 2) / TILE_SIZE);
   const midRow = Math.floor((p.y + PLAYER_H / 2) / TILE_SIZE);
-  const belowRow = Math.floor((p.y + PLAYER_H + 2) / TILE_SIZE);
-
-  const onLadderTile =
-    getTileAt(grid, centerCol, midRow) === TILE.LADDER ||
-    getTileAt(grid, centerCol, footRow) === TILE.LADDER ||
-    (input.down && getTileAt(grid, centerCol, belowRow) === TILE.LADDER);
-
-  if (onLadderTile && (input.up || input.down)) {
-    p.onLadder = true;
-    p.rollAngle = 0;
-  } else if (!onLadderTile) {
-    p.onLadder = false;
-  }
 
   const tileAtCenter = getTileAt(grid, centerCol, midRow);
   const tileAtFeet = getTileAt(grid, centerCol, footRow);
@@ -733,9 +761,23 @@ export function stepGame(state, input, dt) {
 
   // Vertical movement
   if (p.onLadder) {
-    const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
-    p.vy = climbDir * 86;
-    p.onGround = false;
+    if (explicitJumpJustPressed) {
+      p.onLadder = false;
+      p.vy = JUMP_VY;
+      p.onGround = false;
+      state.events.push({ type: 'jump', x: p.x + PLAYER_W / 2, y: p.y + PLAYER_H });
+    } else {
+      const climbDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+      p.vy = climbDir * 86;
+      p.onGround = false;
+      // Gently align into narrow 1-tile ladder shafts when climbing vertically
+      if (moveDir === 0 && climbDir !== 0 && ladderCol !== -1) {
+        const targetX = ladderCol * TILE_SIZE + (TILE_SIZE - PLAYER_W) / 2;
+        const diff = targetX - p.x;
+        const step = Math.min(Math.abs(diff), 120 * dt);
+        p.x += Math.sign(diff) * step;
+      }
+    }
   } else if (p.inWater) {
     if (input.up || input.jump) {
       p.vy = SWIM_VY;
@@ -808,7 +850,9 @@ export function stepGame(state, input, dt) {
     for (let c = leftCol; c <= rightCol; c++) {
       const tile = getTileAt(grid, c, newBottomRow);
       const isCushion = tile === TILE.CUSHION;
-      const crossedOneWay = isOneWayTile(tile) && prevBottomRow < newBottomRow && !(p.onLadder && input.down);
+      const isLadderTop = tile === TILE.LADDER && getTileAt(grid, c, newBottomRow - 1) !== TILE.LADDER;
+      const nearPlatformTop = prevBottom <= newBottomRow * TILE_SIZE + 4;
+      const crossedOneWay = (isOneWayTile(tile) || isLadderTop) && (prevBottomRow < newBottomRow || (!p.onLadder && nearPlatformTop)) && !(p.onLadder && input.down);
       if (isSolidTile(tile) || crossedOneWay) {
         p.y = newBottomRow * TILE_SIZE - PLAYER_H;
         if (isCushion) {
@@ -818,6 +862,7 @@ export function stepGame(state, input, dt) {
         } else {
           p.vy = 0;
           p.onGround = true;
+          p.onLadder = false;
           p.rollAngle = 0;
         }
         break;

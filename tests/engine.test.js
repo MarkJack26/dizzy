@@ -247,3 +247,26 @@ test('C64 frame canvas dimensions and default retroStyle are configured', () => 
   const state = createGameState();
   assert.equal(state.retroStyle, true);
 });
+
+test('ladders climb continuously from ground to upper room and down 1-tile shafts', () => {
+  const state = createGameState({ status: 'playing' });
+  // Stand slightly off-center on the village ladder at col 4, ground row 12
+  state.player.x = 4 * TILE_SIZE - 2;
+  state.player.y = 13 * TILE_SIZE - PLAYER_H;
+
+  // Climb continuously with up arrow past row 4 platform all the way into canopy
+  for (let i = 0; i < 160; i++) {
+    stepGame(state, { ...NO_INPUT, up: true }, FIXED_DT);
+    if (state.currentRoomId === 'canopy') break;
+  }
+  assert.equal(state.currentRoomId, 'canopy');
+
+  // Stand slightly off-center above market's 1-tile shaft at col 14 and climb down to pirate_cove
+  enterRoom(state, 'market', 14, 12);
+  state.player.x = 14 * TILE_SIZE - 1;
+  for (let i = 0; i < 60; i++) {
+    stepGame(state, { ...NO_INPUT, down: true }, FIXED_DT);
+    if (state.currentRoomId === 'pirate_cove') break;
+  }
+  assert.equal(state.currentRoomId, 'pirate_cove');
+});
