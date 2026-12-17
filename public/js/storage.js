@@ -1,13 +1,13 @@
 const KEYS = {
   HIGH_SCORE: 'dizzy_hd_high_score',
   LEADERBOARD: 'dizzy_hd_leaderboard',
-  SETTINGS: 'dizzy_hd_settings',
+  SETTINGS: 'dizzy_c64_settings',
   SAVED_RUN: 'dizzy_hd_saved_run',
 };
 
 const DEFAULT_SETTINGS = {
   modernFeel: true,
-  retroStyle: false,
+  retroStyle: true,
   musicEnabled: true,
   sfxMuted: false,
   scanlines: false,

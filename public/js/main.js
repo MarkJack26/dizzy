@@ -115,7 +115,7 @@ function updateToolbarButtons() {
   btnFeel.textContent = `Feel: ${state.modernFeel ? 'Modern' : 'Classic'}`;
   btnFeel.classList.toggle('active', state.modernFeel);
 
-  btnStyle.textContent = `Style: ${state.retroStyle ? 'NES' : 'HD'}`;
+  btnStyle.textContent = `Style: ${state.retroStyle ? 'C64' : 'HD'}`;
   btnStyle.classList.toggle('active', state.retroStyle);
 
   btnMute.textContent = audio.sfxMuted ? 'Sound: OFF (M)' : 'Sound: ON (M)';
@@ -342,10 +342,10 @@ canvas.addEventListener('click', (e) => {
   const rect = canvas.getBoundingClientRect();
   const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH;
   const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT;
-  if (cy >= 303 && cy <= 337) {
+  if (cy >= 67 && cy <= 87) {
     for (let i = 0; i < 3; i++) {
-      const sx = 186 + i * 48;
-      if (cx >= sx && cx <= sx + 36 && i < state.inventory.length) {
+      const sx = 432 + i * 24;
+      if (cx >= sx && cx <= sx + 20 && i < state.inventory.length) {
         state.selectedSlot = i;
         break;
       }
@@ -364,7 +364,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (state.status === 'title' || state.status === 'gameover' || state.status === 'victory') {
-    if (code === 'Space' || code === 'Enter') {
+    if (code === 'Space' || code === 'Enter' || code === 'ControlLeft' || code === 'ControlRight') {
       beginNewRun();
       return;
     }
@@ -400,7 +400,7 @@ window.addEventListener('keydown', (e) => {
   if (code === 'ArrowUp' || code === 'KeyW') kbInput.up = true;
   if (code === 'ArrowDown' || code === 'KeyS') kbInput.down = true;
   if (code === 'Space') kbInput.jump = true;
-  if (code === 'KeyE' || code === 'Enter') kbInput.action = true;
+  if (code === 'KeyE' || code === 'Enter' || code === 'ControlLeft' || code === 'ControlRight') kbInput.action = true;
   if (code === 'KeyX' || code === 'ShiftLeft' || code === 'ShiftRight') kbInput.drop = true;
   if (code === 'KeyQ' || code === 'Tab') {
     e.preventDefault();
@@ -415,7 +415,7 @@ window.addEventListener('keyup', (e) => {
   if (code === 'ArrowUp' || code === 'KeyW') kbInput.up = false;
   if (code === 'ArrowDown' || code === 'KeyS') kbInput.down = false;
   if (code === 'Space') kbInput.jump = false;
-  if (code === 'KeyE' || code === 'Enter') kbInput.action = false;
+  if (code === 'KeyE' || code === 'Enter' || code === 'ControlLeft' || code === 'ControlRight') kbInput.action = false;
   if (code === 'KeyX' || code === 'ShiftLeft' || code === 'ShiftRight') kbInput.drop = false;
   if (code === 'KeyQ' || code === 'Tab') kbInput.cycle = false;
 });

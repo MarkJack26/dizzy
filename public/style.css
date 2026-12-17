@@ -47,7 +47,7 @@ body {
   height: auto;
   max-width: 100%;
   max-height: calc(100vh - 155px);
-  aspect-ratio: 512 / 368;
+  aspect-ratio: 640 / 400;
 }
 
 .topbar {
@@ -74,7 +74,7 @@ body {
   font-size: 1.2rem;
   letter-spacing: 2px;
   font-weight: 900;
-  background: linear-gradient(90deg, #fbcfe8, #f472b6, #fde047);
+  background: linear-gradient(90deg, #ffffff, #94e089, #e8d840);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -86,7 +86,7 @@ body {
 }
 
 .badge {
-  background: linear-gradient(135deg, #f472b6, #fbbf24);
+  background: linear-gradient(135deg, #55a049, #e8d840);
   color: #020617;
   font-weight: 900;
   font-size: 0.72rem;
@@ -167,7 +167,7 @@ button.btn-resume {
   width: 100%;
   height: auto;
   display: block;
-  aspect-ratio: 512 / 368;
+  aspect-ratio: 640 / 400;
   outline: none;
 }
 

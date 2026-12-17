@@ -72,8 +72,11 @@ export const ROOMS = {
       { id: 'vil_spider', sprite: 'spider', type: 'vertical', col: 13, row: 9, minRow: 8, maxRow: 12, speed: 34, dir: 1 },
     ],
     decorations: [
-      { type: 'cabin', col: 23, row: 8, w: 7, h: 5 },
-      { type: 'sconce', col: 11, row: 10 },
+      { type: 'fence', col: 1, row: 12, w: 3 },
+      { type: 'forest_tree', col: 10, row: 12 },
+      { type: 'well', col: 16, row: 11 },
+      { type: 'cauldron', col: 21, row: 12 },
+      { type: 'cabin', col: 24, row: 8, w: 6, h: 5 },
     ],
   },
 
@@ -201,8 +204,10 @@ export const ROOMS = {
       { id: 'for_beetle', sprite: 'beetle', type: 'horizontal', col: 12, row: 12, minCol: 9, maxCol: 17, speed: 46, dir: 1 },
     ],
     decorations: [
-      { type: 'flowers', col: 11, row: 12 },
-      { type: 'flowers', col: 25, row: 12 },
+      { type: 'credit_sign', col: 4, row: 2, w: 9, text: 'OLIVER TWINS' },
+      { type: 'yellow_bush', col: 8, row: 12 },
+      { type: 'forest_tree', col: 25, row: 12 },
+      { type: 'flowers', col: 14, row: 12 },
     ],
   },
 
@@ -303,8 +308,10 @@ export const ROOMS = {
       { id: 'mea_wasp', sprite: 'wasp', type: 'horizontal', col: 8, row: 10, minCol: 4, maxCol: 13, speed: 58, dir: 1 },
     ],
     decorations: [
-      { type: 'flowers', col: 4, row: 12 },
+      { type: 'credit_sign', col: 2, row: 2, w: 9, text: 'DIZZY 1987 C64' },
+      { type: 'yellow_bush', col: 4, row: 12 },
       { type: 'well', col: 23, row: 11 },
+      { type: 'forest_tree', col: 27, row: 12 },
     ],
   },
 

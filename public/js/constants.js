@@ -4,9 +4,12 @@ export const TILE_SIZE = 16;
 
 export const PLAYFIELD_WIDTH = GRID_COLS * TILE_SIZE;  // 512
 export const PLAYFIELD_HEIGHT = GRID_ROWS * TILE_SIZE; // 256
-export const HUD_HEIGHT = 112;
-export const CANVAS_WIDTH = PLAYFIELD_WIDTH;           // 512
-export const CANVAS_HEIGHT = PLAYFIELD_HEIGHT + HUD_HEIGHT; // 368
+export const PLAYFIELD_X = 64;
+export const PLAYFIELD_Y = 104;
+export const HUD_HEIGHT = 104;
+export const FRAME_BOTTOM = 40;
+export const CANVAS_WIDTH = PLAYFIELD_WIDTH + PLAYFIELD_X * 2;               // 640
+export const CANVAS_HEIGHT = PLAYFIELD_Y + PLAYFIELD_HEIGHT + FRAME_BOTTOM;  // 400
 
 export const FIXED_DT = 1 / 60;
 
@@ -62,6 +65,29 @@ export const ITEMS = {
   silver_key: { id: 'silver_key', name: 'Silver Key', color: '#e2e8f0', desc: 'Ornate silver key from the sunken grotto.' },
   bucket: { id: 'bucket', name: 'Water Bucket', color: '#60a5fa', desc: 'Full wooden bucket of cold seawater.' },
   brass_key: { id: 'brass_key', name: 'Brass Key', color: '#fbbf24', desc: 'Heavy brass key to the Wizard Tower gate.' },
+};
+
+export const C64_PALETTE = {
+  BLACK: '#000000',
+  WHITE: '#ffffff',
+  RED: '#883932',
+  RED_BRIGHT: '#d83830',
+  CYAN: '#67b6bd',
+  PURPLE: '#8b3f96',
+  PURPLE_BRIGHT: '#c870e8',
+  GREEN: '#55a049',
+  GREEN_LIGHT: '#94e089',
+  BLUE: '#40318d',
+  BLUE_LIGHT: '#7869c4',
+  YELLOW: '#bfce72',
+  GOLD: '#e8d840',
+  ORANGE: '#8b5429',
+  BROWN: '#574200',
+  BROWN_DARK: '#3a2208',
+  BARK: '#78561c',
+  BARK_LIGHT: '#9a7028',
+  GREY_LIGHT: '#b8b8b8',
+  GREY_MID: '#787878',
 };
 
 export const NES_PALETTE = {

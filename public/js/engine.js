@@ -78,7 +78,7 @@ export function createGameState({
   status = 'title',
   modernFeel = true,
   practiceMode = false,
-  retroStyle = false,
+  retroStyle = true,
 } = {}) {
   const roomStates = {};
   for (const roomId of ROOM_ORDER) {

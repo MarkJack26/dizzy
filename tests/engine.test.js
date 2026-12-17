@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
   FIXED_DT,
   GRID_COLS,
   GRID_ROWS,
@@ -237,4 +239,11 @@ test('save/restore run state and audio track notes work', () => {
 
   assert.ok(getTrackNotes('title').length > 10);
   assert.ok(getTrackNotes('boss').length > 5);
+});
+
+test('C64 frame canvas dimensions and default retroStyle are configured', () => {
+  assert.equal(CANVAS_WIDTH, 640);
+  assert.equal(CANVAS_HEIGHT, 400);
+  const state = createGameState();
+  assert.equal(state.retroStyle, true);
 });
