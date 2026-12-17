@@ -269,4 +269,14 @@ test('ladders climb continuously from ground to upper room and down 1-tile shaft
     if (state.currentRoomId === 'pirate_cove') break;
   }
   assert.equal(state.currentRoomId, 'pirate_cove');
+
+  // Stepping sideways off a ladder near a platform top lands cleanly on the platform
+  enterRoom(state, 'canopy', 4, 8);
+  stepGame(state, { ...NO_INPUT, up: true }, FIXED_DT);
+  state.player.y = 7 * TILE_SIZE - PLAYER_H + 6;
+  for (let i = 0; i < 20; i++) {
+    stepGame(state, { ...NO_INPUT, right: true }, FIXED_DT);
+  }
+  assert.equal(state.player.onGround, true);
+  assert.equal(state.player.y, 7 * TILE_SIZE - PLAYER_H);
 });

@@ -652,6 +652,7 @@ export function stepGame(state, input, dt) {
   const grid = getRoomGrid(state);
 
   // Check ladder & water overlap before jump handling so ArrowUp climbs instead of jumping
+  const wasOnLadder = p.onLadder;
   const ladderCol = findOverlappingLadderCol(grid, p, Boolean(input.down));
   const onLadderTile = ladderCol !== -1;
 
@@ -851,7 +852,8 @@ export function stepGame(state, input, dt) {
       const tile = getTileAt(grid, c, newBottomRow);
       const isCushion = tile === TILE.CUSHION;
       const isLadderTop = tile === TILE.LADDER && getTileAt(grid, c, newBottomRow - 1) !== TILE.LADDER;
-      const nearPlatformTop = prevBottom <= newBottomRow * TILE_SIZE + 4;
+      const stepOffGrace = wasOnLadder && !p.onLadder ? 8 : 4;
+      const nearPlatformTop = prevBottom <= newBottomRow * TILE_SIZE + stepOffGrace;
       const crossedOneWay = (isOneWayTile(tile) || isLadderTop) && (prevBottomRow < newBottomRow || (!p.onLadder && nearPlatformTop)) && !(p.onLadder && input.down);
       if (isSolidTile(tile) || crossedOneWay) {
         p.y = newBottomRow * TILE_SIZE - PLAYER_H;
